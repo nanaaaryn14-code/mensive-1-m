@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Mensive, Sayanggg • 20</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #3b0a18 0%, #17040a 100%);
+      color: #fff5f7;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 28px 18px 64px;
+    }
+    .wrap { max-width: 560px; width: 100%; display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: rgba(46, 9, 21, 0.94); border: 1px solid rgba(255, 130, 160, 0.3);
+      border-radius: 22px; padding: 20px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+    }
+    .center { text-align: center; }
+    .tag {
+      display: inline-block; font-size: 0.76rem; font-weight: 700; color: #ff9eb5;
+      background: rgba(255, 77, 121, 0.18); padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: 1.55rem; margin-bottom: 4px; }
+    .sub { font-size: 0.92rem; color: #e2b6c1; }
+    .music-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .music-row strong { display: block; font-size: 0.96rem; }
+    .music-row span { font-size: 0.84rem; color: #e2b6c1; }
+    .stage {
+      background: #140308; border: 1px solid rgba(255, 130, 160, 0.25);
+      border-radius: 16px; padding: 12px; position: relative; overflow: hidden;
+    }
+    .fade-overlay {
+      position: absolute; inset: 0; background: #17040a; opacity: 0;
+      pointer-events: none; transition: opacity 0.45s ease;
+    }
+    .fade-overlay.active { opacity: 0.85; }
+    canvas {
+      width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto;
+      image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer;
+    }
+    .caption {
+      margin-top: 10px; font-size: 0.92rem; color: #ff9eb5; font-weight: 600;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .caption.fade-out { opacity: 0; transform: translateY(6px); }
+    .bar-wrap { margin-top: 10px; height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: #ff4d79; transition: width 0.2s linear; }
+    .controls { margin-top: 12px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    button {
+      border: none; border-radius: 12px; padding: 9px 14px; font-weight: 700;
+      font-size: 0.84rem; cursor: pointer; transition: transform 0.15s ease, background 0.2s ease;
+    }
+    button:active { transform: scale(0.96); }
+    .btn-heart { background: #ff4d79; color: #fff; }
+    .btn-heart:hover { background: #ff698e; }
+    .btn-pose { background: rgba(255, 255, 255, 0.08); color: #fff5f7; border: 1px solid rgba(255, 130, 160, 0.28); }
+    .btn-pose:hover { background: rgba(255, 255, 255, 0.14); }
+    .counter { margin-top: 10px; font-size: 0.85rem; color: #e2b6c1; }
+    .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; }
+    .tab-btn { background: rgba(255, 255, 255, 0.06); color: #e2b6c1; border: 1px solid rgba(255, 130, 160, 0.22); text-align: center; }
+    .tab-btn.active { background: #ff4d79; color: #fff; border-color: #ff4d79; }
+    .info-box {
+      margin-top: 12px; background: rgba(20, 3, 8, 0.72); border: 1px solid rgba(255, 130, 160, 0.22);
+      border-radius: 14px; padding: 14px; font-size: 0.92rem; line-height: 1.65;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .info-box.fade { opacity: 0; transform: translateY(6px); }
+    .info-box p { margin-bottom: 8px; }
+    .info-box p:last-child { margin-bottom: 0; }
+    .trait { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed rgba(255, 130, 160, 0.2); }
+    .trait:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .trait strong { color: #ff9eb5; display: block; }
+    .result-note { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(255, 77, 121, 0.16); color: #fff; font-weight: 600; }
+    .sec-title { font-size: 1.05rem; margin-bottom: 10px; color: #ff9eb5; }
+    .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .photo-box { background: #140308; border: 1px solid rgba(255, 130, 160, 0.22); border-radius: 12px; overflow: hidden; }
+    .photo-box img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; }
+    .photo-cap { padding: 7px 6px; font-size: 0.78rem; text-align: center; color: #e2b6c1; }
+    @media (max-width: 480px) { .gallery { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card center">
+      <span class="tag">TANGGAL 20 • 1ST MENSIVE</span>
+      <h1>Happy Mensive, Sayanggg</h1>
+      <p class="sub">genap sebulan bareng kamu sayang 🐱🤍💗</p>
+    </div>
+
+    <div class="card music-row">
+      <div>
+        <strong>Our Mensive Song 🎵</strong>
+        <span id="songText">klik play buat muter lagu ya sayang 👀</span>
+      </div>
+      <div>
+        <audio id="bgm" loop><source src="lagu.mp3" type="audio/mpeg" /></audio>
+        <button class="btn-heart" id="musicBtn" onclick="toggleSong()">Play Lagu 💗</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stage">
+        <div class="fade-overlay" id="fadeOverlay"></div>
+        <canvas id="pxCanvas" width="128" height="84" onclick="popHeart()" title="Klik buat kirim hati"></canvas>
+        <div class="caption" id="pxCaption">scene 1/4: jalan santai bareng sayang 👀</div>
+        <div class="bar-wrap"><div class="bar-fill" id="cycleBar"></div></div>
+      </div>
+
+      <div class="controls">
+        <button class="btn-heart" onclick="popHeart()">Kirim Hati 💗</button>
+        <button class="btn-pose" onclick="nextScene()">Transisi Scene 👀</button>
+      </div>
+      <div class="counter center">Hati terkirim: <strong id="heartNum">0</strong> 🤍</div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('vibe', this)">Mensive Vibe</button>
+        <button class="tab-btn" onclick="showTab('likes', this)">Hal Disukai</button>
+        <button class="tab-btn" onclick="showTab('pick', this)">Pilihan Kamu</button>
+        <button class="tab-btn" onclick="showTab('special', this)">Sesuatu Buat Kamu</button>
+      </div>
+
+      <div class="info-box" id="infoBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">Galeri Foto Kita 🐾🤍</div>
+      <div class="gallery">
+        <div class="photo-box">
+          <img src="foto1.jpg" alt="Foto 1" onerror="this.style.display='none'; this.insertAdjacentHTML('afterend','<div style=\'padding:28px 8px;text-align:center;font-size:0.78rem;color:#e2b6c1\'>foto1.jpg</div>');" />
+          <div class="photo-cap">moment 01 🤍</div>
+        </div>
+        <div class="photo-box">
+          <img src="foto2.png" alt="Foto 2" onerror="this.style.display='none'; this.insertAdjacentHTML('afterend','<div style=\'padding:28px 8px;text-align:center;font-size:0.78rem;color:#e2b6c1\'>foto2.png</div>');" />
+          <div class="photo-cap">moment 02 💗</div>
+        </div>
+        <div class="photo-box">
+          <img src="foto3.png" alt="Foto 3" onerror="this.style.display='none'; this.insertAdjacentHTML('afterend','<div style=\'padding:28px 8px;text-align:center;font-size:0.78rem;color:#e2b6c1\'>foto3.png</div>');" />
+          <div class="photo-cap">moment 03 👀</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const bgm = document.getElementById("bgm");
+    const musicBtn = document.getElementById("musicBtn");
+    const songText = document.getElementById("songText");
+
+    function toggleSong() {
+      if (bgm.paused) {
+        bgm.play().then(() => {
+          musicBtn.textContent = "Pause Lagu";
+          songText.textContent = "lagi muter lagu buat kamu sayang 💗";
+        }).catch(() => {
+          songText.textContent = "cek file lagu.mp3 di folder yg sama ya";
+        });
+      } else {
+        bgm.pause();
+        musicBtn.textContent = "Play Lagu 💗";
+        songText.textContent = "lagu di-pause dulu";
+      }
+    }
+
+    const canvas = document.getElementById("pxCanvas");
+    const ctx = canvas.getContext("2d");
+    const overlay = document.getElementById("fadeOverlay");
+    const captionEl = document.getElementById("pxCaption");
+    const barEl = document.getElementById("cycleBar");
+    const infoBox = document.getElementById("infoBox");
+
+    const tabData = {
+      vibe: `
+        <p>hii sayang, happy 1st mensive tanggal 20 buat kita!! ga kerasa bgt tau, tiba-tiba udah genap sebulan aja. time flies so fast fr 🤍</p>
+        <p>makasih bgt udh selalu ada, bikin hari-hari kerasa lebih seru, and honestly aku seneng bgt bareng kamu sayang. love u lots 💗❗</p>
+      `,
+      likes: `
+        <div class="trait"><strong>Super Perhatian 🤍</strong>hal kecil aja kamu selalu perhatiin. care-nya kerasa bgt tanpa perlu aku minta duluan ngl.</div>
+        <div class="trait"><strong>Gapernah Marah & Rendah Ego ❗</strong>sabar bgt ngadepin aku, gapernah marah sedikitpun dan selalu nurunin ego demi aku. green flag bgt sih.</div>
+        <div class="trait"><strong>Ganteng & Lucu 👀</strong>udh ganteng, kelakuannya lucu pula. tiap ngobrol ada aja yg bikin salting sendiri.</div>
+        <div class="trait"><strong>Sayang Banget 💗</strong>sayangnya beneran kerasa dan bikin aku tenang. best boy fr!</div>
+      `,
+      pick: `
+        <p>coba pilih salah satu buat hari ini sayang 👀</p>
+        <div class="controls" style="justify-content:flex-start; margin-top:6px;">
+          <button class="btn-heart" onclick="pickChoice('hug')">Big Hug 🤍</button>
+          <button class="btn-pose" onclick="pickChoice('rest')">Istirahat 💗</button>
+          <button class="btn-pose" onclick="pickChoice('check')">Compliment ❗</button>
+        </div>
+        <div class="result-note" id="choiceNote">klik salah satu tombol pilihan di atas ya 🐱</div>
+      `,
+      special: `
+        <p>ini sesuatu khusus buat kamu di tanggal 20 sayang 🤍</p>
+        <p style="color:#ff9eb5;">makasih udh jadi orang yg selalu sabar, ga pernah marah sedikitpun, nurunin ego demi aku, dan sayang bgt sama aku. stay happy & jangan lupa jaga diri ya sayang 💗❗</p>
+      `
+    };
+
+    function showTab(key, btn) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      infoBox.classList.add("fade");
+      setTimeout(() => {
+        infoBox.innerHTML = tabData[key];
+        infoBox.classList.remove("fade");
+      }, 150);
+    }
+
+    function pickChoice(type) {
+      const el = document.getElementById("choiceNote");
+      if (!el) return;
+      if (type === "hug") el.textContent = "big hug buat kamu sayang! happy mensive tanggal 20 🤍";
+      else if (type === "rest") el.textContent = "jangan lupa makan, minum, & istirahat yg cukup ya sayang. take care 💗";
+      else el.textContent = "hasilnya: ganteng, lucu, gapernah marah, nurunin ego, dan sayang bgt sama aku 100% 👀❗";
+    }
+
+    infoBox.innerHTML = tabData.vibe;
+
+    const scenes = [
+      { label: "scene 1/4: jalan santai bareng sayang 👀", mode: "walk", heartColor: "#ff4d79" },
+      { label: "scene 2/4: gapernah marah & nurunin ego 🤍", mode: "nod", heartColor: "#fff5f7" },
+      { label: "scene 3/4: salting mode on fr 💗", mode: "hop", heartColor: "#ff8fab" },
+      { label: "scene 4/4: happy 1st mensive tanggal 20 ❗", mode: "wave", heartColor: "#ff4d79" }
+    ];
+
+    const SCENE_DURATION = 7000;
+    let sceneIdx = 0;
+    let sceneStart = performance.now();
+    let heartNum = 0;
+    let floatingHearts = [];
+    let frame = 0;
+
+    function nextScene() {
+      overlay.classList.add("active");
+      setTimeout(() => {
+        sceneIdx = (sceneIdx + 1) % scenes.length;
+        sceneStart = performance.now();
+        captionEl.classList.add("fade-out");
+        setTimeout(() => {
+          captionEl.textContent = scenes[sceneIdx].label;
+          captionEl.classList.remove("fade-out");
+        }, 200);
+        overlay.classList.remove("active");
+      }, 300);
+    }
+
+    function popHeart() {
+      heartNum += 1;
+      document.getElementById("heartNum").textContent = heartNum;
+      floatingHearts.push({
+        x: 54 + Math.random() * 18,
+        y: 34,
+        life: 65,
+        color: heartNum % 2 === 0 ? "#ff8fab" : "#ff4d79"
+      });
+    }
+
+    function px(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawPixelHeart(x, y, color) {
+      px(x + 1, y, 2, 1, color);
+      px(x + 4, y, 2, 1, color);
+      px(x, y + 1, 7, 2, color);
+      px(x + 1, y + 3, 5, 1, color);
+      px(x + 2, y + 4, 3, 1, color);
+      px(x + 3, y + 5, 1, 1, color);
+    }
+
+    function drawCutePixelBoy(x, y, hairColor, hoodieColor, offsetY, waveArm) {
+      const b = offsetY;
+      px(x + 2, y + 35, 14, 2, "rgba(0,0,0,0.45)");
+      px(x + 4, y + 27 + b, 4, 8, "#221822");
+      px(x + 10, y + 27 - b, 4, 8, "#221822");
+      px(x + 3, y + 16 + b, 12, 12, hoodieColor);
+      px(x + 7, y + 18 + b, 4, 6, "#fff5f7");
+      px(x + 1, y + 18 + b - (waveArm ? 2 : 0), 2, 6, hoodieColor);
+      px(x + 15, y + 18 + b + (waveArm ? 1 : 0), 2, 6, hoodieColor);
+      px(x + 1, y + 24 + b - (waveArm ? 2 : 0), 2, 2, "#f6d2b8");
+      px(x + 15, y + 24 + b + (waveArm ? 1 : 0), 2, 2, "#f6d2b8");
+      px(x + 3, y + 4 + b, 12, 12, "#f6d2b8");
+      px(x + 2, y + 1 + b, 14, 4, hairColor);
+      px(x + 2, y + 4 + b, 2, 5, hairColor);
+      px(x + 14, y + 4 + b, 2, 5, hairColor);
+      px(x + 6, y + 5 + b, 2, 1, hairColor);
+      px(x + 10, y + 5 + b, 2, 1, hairColor);
+      px(x + 6, y + 9 + b, 2, 2, "#17040a");
+      px(x + 11, y + 9 + b, 2, 2, "#17040a");
+      px(x + 4, y + 12 + b, 2, 1, "#ff7597");
+      px(x + 13, y + 12 + b, 2, 1, "#ff7597");
+      px(x + 8, y + 13 + b, 3, 1, "#c94a6a");
+    }
+
+    function loop(now) {
+      frame += 1;
+      const elapsed = now - sceneStart;
+      barEl.style.width = Math.min((elapsed / SCENE_DURATION) * 100, 100) + "%";
+      if (elapsed >= SCENE_DURATION) nextScene();
+
+      const mode = scenes[sceneIdx].mode;
+      let offA = 0, offB = 0, wave = false;
+      if (mode === "walk") {
+        offA = Math.floor(frame / 22) % 2 === 0 ? -1 : 0;
+        offB = offA === 0 ? -1 : 0;
+      } else if (mode === "nod") {
+        offA = Math.floor(frame / 28) % 2 === 0 ? 1 : 0;
+        offB = offA;
+      } else if (mode === "hop") {
+        offA = Math.floor(frame / 14) % 2 === 0 ? -2 : 0;
+        offB = Math.floor(frame / 14) % 2 === 1 ? -2 : 0;
+      } else if (mode === "wave") {
+        wave = Math.floor(frame / 16) % 2 === 0;
+        offA = wave ? -1 : 0;
+        offB = !wave ? -1 : 0;
+      }
+
+      const heartHop = Math.floor(frame / 15) % 2 === 0 ? 0 : -2;
+      const scrollTile = Math.floor(frame / 8) % 16;
+
+      ctx.fillStyle = "#17040a";
+      ctx.fillRect(0, 0, 128, 84);
+      px(0, 69, 128, 15, "#2b0813");
+      px(0, 69, 128, 2, "#871f3b");
+
+      for (let gx = -scrollTile; gx < 128; gx += 16) px(gx, 76, 8, 1, "#591327");
+
+      drawCutePixelBoy(28, 34, "#2d1b28", "#ff4d79", offA, wave);
+      drawCutePixelBoy(82, 34, "#52362d", "#ff9eb5", offB, !wave);
+      drawPixelHeart(61, 24 + heartHop, scenes[sceneIdx].heartColor);
+
+      floatingHearts = floatingHearts.filter((h) => h.life > 0);
+      for (const h of floatingHearts) {
+        h.y -= 0.35;
+        h.life -= 1;
+        drawPixelHeart(h.x, h.y, h.color);
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
